@@ -19,7 +19,7 @@ Everything here is ready to upload in the Play Console under **Grow users → St
 
 <img src="feature-graphic.png" width="512" alt="" />
 
-The screenshots come from an Android 16 emulator in demo mode (clean status bar). The captions use Noto Serif and Inter, both under the SIL Open Font License, so they're safe to publish. If the UI changes, take new screenshots before uploading.
+The screenshots come from an Android 16 emulator in demo mode (clean status bar). The captions use Roboto (Apache License 2.0), so they're safe to publish. If the UI changes, take new screenshots before uploading.
 
 ## Text
 
@@ -35,17 +35,20 @@ The screenshots come from an Android 16 emulator in demo mode (clean status bar)
 
 > Screen On keeps your display awake for as long as you need: reading a recipe, following a map, presenting, or watching a long download. When you're done, your phone goes back to sleeping exactly as it did before.
 >
-> TAP THE DIAL
+> TAP THE POWER BUTTON
 > One tap keeps the screen on and another lets it sleep again. Or use the Quick Settings tile without opening the app.
 >
 > AUTO-OFF TIMER
-> Keep it on for 15 minutes, 30 minutes, 1 hour, 2 hours, or until you turn it off. The dial counts down and shows when it will turn off.
+> Keep it on for 15 minutes, 30 minutes, 1 hour, 2 hours, until you turn it off, or your own length from 5 minutes to 12 hours. The app counts down and shows when it will turn off.
 >
 > YOUR TIMEOUT COMES BACK
 > Screen On remembers the screen timeout you had and restores that exact value when it turns off, when the timer ends, or after a restart. If you change the timeout yourself while it's on, it keeps your choice.
 >
 > SAFE ON LOW BATTERY
-> It turns itself off at 15% battery unless you're charging, so it never drains your phone.
+> It turns itself off at 20% battery unless you're charging, so it never drains your phone. You can pick another level or turn the guard off.
+>
+> DIM WHILE IT STAYS ON
+> Run every session at a lower brightness, from the app or the notification. Your own brightness comes back when it turns off.
 >
 > TWO WAYS TO STAY AWAKE
 > • Timeout: raises the system screen timeout. Nothing runs in the background.
@@ -54,7 +57,7 @@ The screenshots come from an Android 16 emulator in demo mode (clean status bar)
 > LIGHT ON YOUR BATTERY
 > Nothing wakes your phone while the screen is off. No ads, no tracking, no internet permission.
 >
-> Light and dark themes. Android 7.0 and newer.
+> Light and dark themes, or follow the system. Android 7.0 and newer.
 
 ## Before you submit
 
@@ -62,4 +65,4 @@ The screenshots come from an Android 16 emulator in demo mode (clean status bar)
 - **Data safety:** the app collects and shares no data and has no internet permission.
 - **Foreground service (special use):** Play asks for a declaration and a short video. Use the text from the manifest: *"Keeps the display awake at the user's request until they turn it off."*
 - **Exact alarms:** the app asks for `SCHEDULE_EXACT_ALARM`, which the user grants. It does not use `USE_EXACT_ALARM`, so it doesn't need the alarm/calendar-app exception.
-- **Modify system settings:** used only to change the screen timeout in Timeout mode. Say so in the review notes.
+- **Modify system settings:** used to change the screen timeout in Timeout mode, and the brightness when *Dim screen* is on. Say so in the review notes.

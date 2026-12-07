@@ -7,36 +7,40 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
 private val DarkColors = darkColorScheme(
-    primary = Gold,
-    onPrimary = NightBg,
-    tertiary = Champagne,
-    background = NightBg,
-    surface = NightBg,
-    onBackground = NightText,
-    onSurface = NightText,
-    onSurfaceVariant = NightMuted,
-    surfaceContainer = NightRaised,
-    surfaceContainerHigh = NightRaised,
-    outline = NightLine,
-    outlineVariant = NightLine,
-)
-
-private val LightColors = lightColorScheme(
-    primary = DeepGold,
-    onPrimary = IvoryBg,
-    tertiary = Bronze,
-    background = IvoryBg,
-    surface = IvoryBg,
+    primary = Teal,
+    onPrimary = Ink,
+    primaryContainer = InkTint,
+    onPrimaryContainer = TealBright,
+    tertiary = TealBright,
+    background = Ink,
+    surface = Ink,
     onBackground = InkText,
     onSurface = InkText,
     onSurfaceVariant = InkMuted,
-    surfaceContainer = IvoryRaised,
-    surfaceContainerHigh = IvoryRaised,
-    outline = IvoryLine,
-    outlineVariant = IvoryLine,
+    surfaceContainer = InkRaised,
+    surfaceContainerHigh = InkRaised,
+    outline = InkLine,
+    outlineVariant = InkLine,
 )
 
-/** Fixed brand palette (no wallpaper colours) so the app always matches its icon. */
+private val LightColors = lightColorScheme(
+    primary = DeepTeal,
+    onPrimary = MistRaised,
+    primaryContainer = MistTint,
+    onPrimaryContainer = DeepTealDark,
+    tertiary = DeepTealSoft,
+    background = Mist,
+    surface = Mist,
+    onBackground = MistText,
+    onSurface = MistText,
+    onSurfaceVariant = MistMuted,
+    surfaceContainer = MistRaised,
+    surfaceContainerHigh = MistRaised,
+    outline = MistLine,
+    outlineVariant = MistLine,
+)
+
+/** Fixed ocean-teal palette (no wallpaper colours), light or dark. */
 @Composable
 fun ScreenonTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

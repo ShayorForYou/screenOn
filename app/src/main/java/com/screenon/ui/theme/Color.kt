@@ -2,22 +2,33 @@ package com.screenon.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Midnight navy + champagne gold, matching the launcher icon.
+// Ocean teal on glass: a soft page, frosted cards, and one accent with a pale tint of itself.
 
 // Dark
-val NightBg = Color(0xFF0A0F1F)
-val NightRaised = Color(0xFF111833)
-val NightLine = Color(0xFF283052)
-val NightText = Color(0xFFEFE9DC)
-val NightMuted = Color(0xFF8A90AA)
-val Gold = Color(0xFFD9B56E)
-val Champagne = Color(0xFFF3DDA6)
+val Ink = Color(0xFF0D1416)
+val InkRaised = Color(0xFF151E21)
+val InkLine = Color(0xFF263337)
+val InkText = Color(0xFFE7EFF1)
+val InkMuted = Color(0xFF90A1A6)
+val Teal = Color(0xFF62D0D8)
+val TealBright = Color(0xFFA4E6EA)
+val InkTint = Color(0xFF173A3E)
 
-// Light
-val IvoryBg = Color(0xFFF7F3EA)
-val IvoryRaised = Color(0xFFEFE8D9)
-val IvoryLine = Color(0xFFD9CFBA)
-val InkText = Color(0xFF141B33)
-val InkMuted = Color(0xFF6E6A62)
-val DeepGold = Color(0xFFA67C34)
-val Bronze = Color(0xFF8A6526)
+// Light: a cool off-white with a breath of teal in it.
+val Mist = Color(0xFFF1F5F6)
+val MistRaised = Color(0xFFFFFFFF)
+val MistLine = Color(0xFFDDE5E7)
+val MistText = Color(0xFF121E21)
+val MistMuted = Color(0xFF5C6C70)
+val DeepTeal = Color(0xFF0B6B73)
+val DeepTealSoft = Color(0xFFB5DADD)
+val DeepTealDark = Color(0xFF08555B)
+val MistTint = Color(0xFFD8ECEE)
+
+// The soft colours behind the glass: they sit still behind the page and show through the cards.
+val GlowAqua = Color(0xFF3CC6CF)
+val GlowSky = Color(0xFF6C8CFF)
+val GlowMint = Color(0xFF6FDDB4)
+
+/** What the darker wells and hairlines on light glass are tinted with. */
+val GlassShade = Color(0xFF0B3A40)

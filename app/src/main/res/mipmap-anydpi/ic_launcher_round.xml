@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Legacy (API 24-25) launcher icon: round navy badge with the gold infinity. API 26+ uses the adaptive icon. -->
+<!-- Legacy (API 24-25) launcher icon: round dark-teal badge with the teal infinity. API 26+ uses the adaptive icon. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="48dp"
@@ -8,14 +8,10 @@
     android:viewportHeight="108">
     <path android:pathData="M54,4a50,50 0,1 0,0 100a50,50 0,1 0,0 -100z">
         <aapt:attr name="android:fillColor">
-            <gradient
-                android:centerX="54"
-                android:centerY="46"
-                android:gradientRadius="62"
-                android:type="radial">
-                <item android:color="#FF1E2747" android:offset="0" />
-                <item android:color="#FF111830" android:offset="0.6" />
-                <item android:color="#FF080C1C" android:offset="1" />
+            <gradient android:centerX="54" android:centerY="46" android:gradientRadius="62" android:type="radial">
+                <item android:color="#FF16282B" android:offset="0" />
+                <item android:color="#FF0F1A1C" android:offset="0.6" />
+                <item android:color="#FF080F10" android:offset="1" />
             </gradient>
         </aapt:attr>
     </path>
@@ -26,16 +22,11 @@
             android:strokeLineCap="round"
             android:strokeLineJoin="round">
             <aapt:attr name="android:strokeColor">
-                <gradient
-                    android:endX="82"
-                    android:endY="65"
-                    android:startX="26"
-                    android:startY="43"
-                    android:type="linear">
-                    <item android:color="#FFF7E7C1" android:offset="0" />
-                    <item android:color="#FFD9B56E" android:offset="0.45" />
-                    <item android:color="#FFF3DDA6" android:offset="0.7" />
-                    <item android:color="#FFB88E46" android:offset="1" />
+                <gradient android:endX="82" android:endY="65" android:startX="26" android:startY="43" android:type="linear">
+                    <item android:color="#FFC9F3F5" android:offset="0" />
+                    <item android:color="#FF62D0D8" android:offset="0.45" />
+                    <item android:color="#FFA4E6EA" android:offset="0.7" />
+                    <item android:color="#FF1E8F98" android:offset="1" />
                 </gradient>
             </aapt:attr>
         </path>

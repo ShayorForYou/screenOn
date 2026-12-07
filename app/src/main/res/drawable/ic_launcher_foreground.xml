@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A single continuous infinity stroke in brushed champagne gold: the timeout that never ends. -->
+<!-- A single continuous infinity stroke in brushed teal: the timeout that never ends. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
@@ -12,16 +12,11 @@
         android:strokeLineCap="round"
         android:strokeLineJoin="round">
         <aapt:attr name="android:strokeColor">
-            <gradient
-                android:endX="82"
-                android:endY="65"
-                android:startX="26"
-                android:startY="43"
-                android:type="linear">
-                <item android:color="#FFF7E7C1" android:offset="0" />
-                <item android:color="#FFD9B56E" android:offset="0.45" />
-                <item android:color="#FFF3DDA6" android:offset="0.7" />
-                <item android:color="#FFB88E46" android:offset="1" />
+            <gradient android:endX="82" android:endY="65" android:startX="26" android:startY="43" android:type="linear">
+                <item android:color="#FFC9F3F5" android:offset="0" />
+                <item android:color="#FF62D0D8" android:offset="0.45" />
+                <item android:color="#FFA4E6EA" android:offset="0.7" />
+                <item android:color="#FF1E8F98" android:offset="1" />
             </gradient>
         </aapt:attr>
     </path>

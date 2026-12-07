@@ -14,7 +14,12 @@ class ScreenOnTileService : TileService() {
 
     override fun onTileRemoved() = KeepAwake.setTileAdded(this, false)
 
-    override fun onStartListening() = render(KeepAwake.refresh(this))
+    override fun onStartListening() {
+        // Only ever called for a tile that is in Quick Settings, so this is also how the app
+        // learns the tile is there when its own record is gone (e.g. after app data was cleared).
+        if (!KeepAwake.state.value.tileAdded) KeepAwake.setTileAdded(this, true)
+        render(KeepAwake.refresh(this))
+    }
 
     override fun onClick() {
         when (KeepAwake.toggle(this)) {

@@ -2,6 +2,6 @@
 <resources>
     <!-- Window background matches the Compose surface so there is no flash on launch. -->
     <style name="Theme.Screenon" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">#FFF7F3EA</item>
+        <item name="android:windowBackground">#FFF1F5F6</item>
     </style>
 </resources>

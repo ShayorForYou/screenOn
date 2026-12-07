@@ -19,6 +19,9 @@ import androidx.core.net.toUri
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.util.Date
+import kotlin.math.abs
+import kotlin.math.pow
+import kotlin.math.roundToInt
 
 /**
  * Single source of truth for the "keep screen on" feature, shared by the UI, the tile, the service
@@ -30,7 +33,8 @@ import java.util.Date
  * while the app wasn't running.
  *
  * A session ends by itself when its timer runs out, when the battery runs low (if enabled) or when
- * the phone restarts. A restart always counts as "off", so timeout mode never outlives a reboot.
+ * the phone restarts. A restart always counts as "off", so timeout mode never outlives a reboot;
+ * with [State.startOnBoot] a fresh session is then started for the new boot.
  */
 object KeepAwake {
 
@@ -48,20 +52,46 @@ object KeepAwake {
         val tileAdded: Boolean,
         /** Chosen session length in minutes; 0 means until turned off. */
         val duration: Int,
+        /** The user's own length (minutes) for the custom slot, once one has been set. */
+        val customDuration: Int?,
         /** Wall-clock start and end of the current session when it has a timer. */
         val startedAt: Long?,
         val endsAt: Long?,
-        /** Turn off automatically when the battery drops to [BATTERY_THRESHOLD] (unless charging). */
+        /** Turn off automatically when the battery drops to [batteryLevel] (unless charging). */
         val batteryGuard: Boolean,
+        /** Battery percentage at or below which the battery guard ends the session. */
+        val batteryLevel: Int,
         /** Whether the timer can fire to the minute (exact alarms allowed). */
         val preciseTimer: Boolean,
+        /** Start a session by itself when the phone powers on. Off by default. */
+        val startOnBoot: Boolean,
+        /** Lower the brightness while a session is on (needs settings access in both modes). */
+        val dim: Boolean,
+        /** Brightness to dim to, as a percentage of the brightness slider (1..100). */
+        val dimLevel: Int,
+        /** Whether this session has the brightness lowered right now. */
+        val dimmed: Boolean,
     )
 
     /** Offered session lengths in minutes; 0 means until turned off. */
     val DURATIONS = listOf(0, 15, 30, 60, 120)
 
-    /** Battery percentage at or below which the battery guard ends the session. */
-    const val BATTERY_THRESHOLD = 15
+    /**
+     * Lengths the custom slider steps through: every 5 minutes up to an hour, every 15 up to
+     * three hours, then hourly up to twelve. Fine where it matters, quick to cross where it doesn't.
+     */
+    val CUSTOM_STEPS: List<Int> = (5..60 step 5) + (75..180 step 15) + (240..720 step 60)
+
+    /** Battery levels the guard can stop at, and the one used until another is picked. */
+    val BATTERY_LEVELS = listOf(5, 10, 15, 20, 30)
+
+    /** Brightness levels the dim stepper offers, as percentages of the slider. */
+    val DIM_LEVELS = listOf(10, 20, 30, 40, 50, 70)
+    const val DEFAULT_BATTERY_LEVEL = 20
+
+    /** Dimming is off by default; this is the level it starts at once turned on. */
+    const val DEFAULT_DIM = false
+    const val DEFAULT_DIM_LEVEL = 30
 
     private const val PREFS = "keep_awake"
     private const val K_MODE = "mode"
@@ -70,6 +100,7 @@ object KeepAwake {
     private const val K_APPLIED = "applied_timeout"
     private const val K_TILE = "tile_added"
     private const val K_DURATION = "duration_minutes"
+    private const val K_CUSTOM = "custom_minutes"
     private const val K_GUARD = "battery_guard"
     private const val K_START = "session_start"
     private const val K_END = "session_end"
@@ -77,6 +108,14 @@ object KeepAwake {
     private const val K_BOOT = "session_boot"
     private const val K_SINCE = "session_since"
     private const val K_REMIND = "remind_at"
+    private const val K_ON_BOOT = "start_on_boot"
+    private const val K_BOOT_SEEN = "boot_seen"
+    private const val K_DIM = "dim"
+    private const val K_BATTERY_LEVEL = "battery_level"
+    private const val K_DIM_LEVEL = "dim_level"
+    private const val K_BRIGHT_ORIG = "original_brightness"
+    private const val K_BRIGHT_MODE_ORIG = "original_brightness_mode"
+    private const val K_BRIGHT_APPLIED = "applied_brightness"
 
     /** Largest value the setting accepts; on most devices this means "never". */
     private const val MAX_TIMEOUT = Int.MAX_VALUE
@@ -101,7 +140,10 @@ object KeepAwake {
     private var notificationsSynced = false
 
     private val _state = MutableStateFlow(
-        State(false, Mode.TIMEOUT, null, false, false, 0, null, null, true, true)
+        State(
+            false, Mode.TIMEOUT, null, false, false, 0, null, null, null, true, DEFAULT_BATTERY_LEVEL, true, false,
+            DEFAULT_DIM, DEFAULT_DIM_LEVEL, false,
+        )
     )
     val state: StateFlow<State> = _state
 
@@ -159,16 +201,97 @@ object KeepAwake {
         publish(c)
     }
 
+    /** Remembers the user's own length and makes it the session length. */
+    fun setCustomDuration(c: Context, minutes: Int) {
+        val m = minutes.coerceIn(CUSTOM_STEPS.first(), CUSTOM_STEPS.last())
+        prefs(c).edit(commit = true) { putInt(K_CUSTOM, m) }
+        setDuration(c, m)
+    }
+
     fun setBatteryGuard(c: Context, on: Boolean) {
         val p = prefs(c)
         p.edit(commit = true) {
             putBoolean(K_GUARD, on)
             // Turned on while already low: only trip after the battery has been above the line.
-            if (on) putBoolean(K_ARMED, battery(c)?.let { it.level > BATTERY_THRESHOLD } ?: true)
+            if (on) putBoolean(K_ARMED, battery(c)?.let { it.level > threshold(p) } ?: true)
         }
         schedule(c)
         publish(c)
     }
+
+    /**
+     * Sets the battery level the guard stops at. Picked while already at or below it, the guard
+     * waits for the battery to rise above the new level first, as when it is turned on.
+     */
+    fun setBatteryLevel(c: Context, percent: Int) {
+        val p = prefs(c)
+        p.edit(commit = true) {
+            putInt(K_BATTERY_LEVEL, percent.coerceIn(1, 99))
+            putBoolean(K_ARMED, battery(c)?.let { it.level > percent } ?: true)
+        }
+        publish(c)
+    }
+
+    private fun threshold(p: SharedPreferences) = p.getInt(K_BATTERY_LEVEL, DEFAULT_BATTERY_LEVEL)
+
+    fun setStartOnBoot(c: Context, on: Boolean) {
+        // The current boot counts as seen, so only the next real power-on starts a session (not,
+        // say, the boot broadcast Android 15+ sends on the first launch after a force-stop).
+        prefs(c).edit {
+            putBoolean(K_ON_BOOT, on)
+            putInt(K_BOOT_SEEN, bootCount(c))
+        }
+        publish(c)
+    }
+
+    /**
+     * Turns dimming on or off. While a session is on, the brightness follows right away. Turning it
+     * on without settings access returns [Result.NEEDS_PERMISSION]; the choice is kept either way.
+     */
+    fun setDim(c: Context, on: Boolean): Result {
+        reconcile(c)
+        val p = prefs(c)
+        p.edit(commit = true) { putBoolean(K_DIM, on) }
+        val result = when {
+            !on -> Result.OK.also { restoreBrightness(c, p) }
+            p.getString(K_ACTIVE, null) != null -> applyDim(c, p)
+            canWriteSettings(c) -> Result.OK
+            else -> Result.NEEDS_PERMISSION
+        }
+        publish(c)
+        return result
+    }
+
+    /**
+     * Sets the dim level; a running session with dimming on moves to it right away (or gives the
+     * user's brightness back, if it is now above their own: dimming never brightens).
+     */
+    fun setDimLevel(c: Context, percent: Int) {
+        reconcile(c)
+        val p = prefs(c)
+        p.edit(commit = true) { putInt(K_DIM_LEVEL, percent.coerceIn(1, 100)) }
+        if (p.getString(K_ACTIVE, null) != null && p.getBoolean(K_DIM, DEFAULT_DIM) && canWriteSettings(c)) applyDim(c, p)
+        publish(c)
+    }
+
+    /**
+     * The dim level the notification shows as chosen: 0 for off, otherwise the nearest offered
+     * level. Null without settings access, as dimming can't work then.
+     */
+    fun dimChoice(c: Context): Int? {
+        if (!canWriteSettings(c)) return null
+        val p = prefs(c)
+        if (!p.getBoolean(K_DIM, DEFAULT_DIM)) return 0
+        val level = p.getInt(K_DIM_LEVEL, DEFAULT_DIM_LEVEL)
+        return DIM_LEVELS.minBy { abs(it - level) }
+    }
+
+    /**
+     * Brightness setting (0..255) for a percentage of the brightness slider. The slider is
+     * perceptual, so the percentage is mapped through a gamma curve rather than linearly.
+     */
+    fun brightnessFor(percent: Int): Int =
+        (255 * (percent.coerceIn(1, 100) / 100.0).pow(2.2)).roundToInt().coerceIn(1, 255)
 
     fun enable(c: Context, mode: Mode): Result {
         reconcile(c)
@@ -179,7 +302,12 @@ object KeepAwake {
             Mode.TIMEOUT -> enableTimeout(c, p)
             Mode.SERVICE -> enableService(c, p)
         }
-        if (result == Result.OK) schedule(c)
+        if (result == Result.OK) {
+            // Without settings access (wake lock mode) the session just runs undimmed; the
+            // screen offers the access next to the dim tile.
+            applyDim(c, p)
+            schedule(c)
+        }
         publish(c)
         return result
     }
@@ -188,6 +316,20 @@ object KeepAwake {
         val result = endSession(c, prefs(c))
         publish(c)
         return result
+    }
+
+    /**
+     * Android can't be asked whether the tile is added. Asking it to update the tile is the next
+     * best thing: SystemUI only acts on that for a tile that is in Quick Settings, by binding the
+     * tile service, whose onStartListening then records it. If the tile isn't there, nothing happens.
+     */
+    fun probeTile(c: Context) {
+        if (prefs(c).getBoolean(K_TILE, false)) return
+        try {
+            TileService.requestListeningState(c, ComponentName(c, ScreenOnTileService::class.java))
+        } catch (_: Exception) {
+            // SystemUI unavailable: the link just stays until the tile is seen.
+        }
     }
 
     fun setTileAdded(c: Context, added: Boolean) {
@@ -199,11 +341,20 @@ object KeepAwake {
      * BOOT_COMPLETED arrived. Android 15+ also sends it when the app is first launched after a
      * force-stop, so a session is only ended when it really belongs to an earlier boot (reconcile
      * compares boot counts). Without a boot count to go on, a boot broadcast is taken at its word.
+     *
+     * With start-on-boot, a boot not seen before then starts a new session in the chosen mode. If
+     * that can't happen (e.g. timeout mode without settings access) it quietly stays off.
      */
     fun onBoot(c: Context) {
         reconcile(c)
         val p = prefs(c)
-        if (p.getString(K_ACTIVE, null) != null && bootCount(c) == -1) endSession(c, p)
+        val boot = bootCount(c)
+        if (p.getString(K_ACTIVE, null) != null && boot == -1) endSession(c, p)
+        val fresh = boot == -1 || boot != p.getInt(K_BOOT_SEEN, -1)
+        p.edit(commit = true) { putInt(K_BOOT_SEEN, boot) }
+        if (fresh && p.getBoolean(K_ON_BOOT, false) && p.getString(K_ACTIVE, null) == null) {
+            enable(c, modeOf(p.getString(K_MODE, null)))
+        }
         schedule(c) // a force-stop cleared the alarm
         publish(c)
     }
@@ -336,11 +487,87 @@ object KeepAwake {
         }
     }
 
+    // ---- dimming -----------------------------------------------------------------------------
+
+    /**
+     * Lowers the brightness for the running session if dimming is on. The user's brightness and
+     * auto-brightness are saved (synchronously, before anything is written) the first time, so
+     * they can be given back when the session ends.
+     *
+     * Dimming never brightens: if the user's own manual brightness is already at or below the dim
+     * level, it is left alone (and anything this session lowered is given back). With
+     * auto-brightness the real level isn't known, so the dim level is applied as chosen.
+     */
+    private fun applyDim(c: Context, p: SharedPreferences): Result {
+        if (!p.getBoolean(K_DIM, DEFAULT_DIM)) return Result.OK
+        if (!canWriteSettings(c)) return Result.NEEDS_PERMISSION
+        val target = brightnessFor(p.getInt(K_DIM_LEVEL, DEFAULT_DIM_LEVEL))
+        val saved = p.contains(K_BRIGHT_APPLIED)
+        val userLevel = if (saved) p.getInt(K_BRIGHT_ORIG, -1) else readSystem(c, Settings.System.SCREEN_BRIGHTNESS)
+        val userMode = if (saved) {
+            p.getInt(K_BRIGHT_MODE_ORIG, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
+        } else {
+            readSystem(c, Settings.System.SCREEN_BRIGHTNESS_MODE) ?: Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL
+        }
+        if (userMode == Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL && userLevel != null && userLevel in 0..target) {
+            restoreBrightness(c, p)
+            return Result.OK
+        }
+        if (!saved) {
+            val original = userLevel ?: return Result.FAILED
+            val mode = userMode
+            p.edit(commit = true) {
+                putInt(K_BRIGHT_ORIG, original)
+                putInt(K_BRIGHT_MODE_ORIG, mode)
+                putInt(K_BRIGHT_APPLIED, target)
+            }
+        }
+        // Auto-brightness would just undo it, so it is paused for the session.
+        val ok = writeSystem(
+            c, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL
+        ) && writeSystem(c, Settings.System.SCREEN_BRIGHTNESS, target)
+        if (!ok) {
+            restoreBrightness(c, p)
+            return Result.FAILED
+        }
+        // Remember what was really stored (OEMs may clamp it) so a change by the user is noticed.
+        val applied = readSystem(c, Settings.System.SCREEN_BRIGHTNESS) ?: target
+        p.edit(commit = true) { putInt(K_BRIGHT_APPLIED, applied) }
+        return Result.OK
+    }
+
+    /** True when brightness is still exactly as we left it (the user hasn't touched it since). */
+    private fun ownsBrightness(c: Context, p: SharedPreferences): Boolean =
+        readSystem(c, Settings.System.SCREEN_BRIGHTNESS) == p.getInt(K_BRIGHT_APPLIED, -1) &&
+            readSystem(c, Settings.System.SCREEN_BRIGHTNESS_MODE) ==
+            Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL
+
+    /**
+     * Gives back the user's brightness and auto-brightness. If they changed the brightness during
+     * the session, their new choice stands and nothing is written.
+     */
+    private fun restoreBrightness(c: Context, p: SharedPreferences) {
+        if (!p.contains(K_BRIGHT_APPLIED)) return
+        if (canWriteSettings(c) && ownsBrightness(c, p)) {
+            writeSystem(c, Settings.System.SCREEN_BRIGHTNESS, p.getInt(K_BRIGHT_ORIG, 128))
+            writeSystem(
+                c,
+                Settings.System.SCREEN_BRIGHTNESS_MODE,
+                p.getInt(K_BRIGHT_MODE_ORIG, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL),
+            )
+        }
+        p.edit(commit = true) {
+            remove(K_BRIGHT_ORIG)
+            remove(K_BRIGHT_MODE_ORIG)
+            remove(K_BRIGHT_APPLIED)
+        }
+    }
+
     // ---- sessions ----------------------------------------------------------------------------
 
     private fun SharedPreferences.Editor.putSession(c: Context, p: SharedPreferences) {
         putInt(K_BOOT, bootCount(c))
-        putBoolean(K_ARMED, battery(c)?.let { it.level > BATTERY_THRESHOLD } ?: true)
+        putBoolean(K_ARMED, battery(c)?.let { it.level > threshold(p) } ?: true)
         putLong(K_SINCE, System.currentTimeMillis())
         putTimer(p.getInt(K_DURATION, 0))
     }
@@ -382,7 +609,7 @@ object KeepAwake {
 
         if (p.getBoolean(K_GUARD, true)) {
             val b = battery(c) ?: return false
-            if (b.level > BATTERY_THRESHOLD) {
+            if (b.level > threshold(p)) {
                 if (!p.getBoolean(K_ARMED, true)) p.edit { putBoolean(K_ARMED, true) }
             } else if (!b.plugged && p.getBoolean(K_ARMED, true)) {
                 return true
@@ -420,6 +647,15 @@ object KeepAwake {
                 }
             }
         }
+        // Brightness moved by the user mid-session: it's theirs now, so it is neither changed again
+        // nor "restored" over their choice when the session ends.
+        if (p.getString(K_ACTIVE, null) != null && p.contains(K_BRIGHT_APPLIED) && !ownsBrightness(c, p)) {
+            p.edit(commit = true) {
+                remove(K_BRIGHT_ORIG)
+                remove(K_BRIGHT_MODE_ORIG)
+                remove(K_BRIGHT_APPLIED)
+            }
+        }
         // Covers a restart even when the boot broadcast never arrives (some OEMs block it).
         if (p.getString(K_ACTIVE, null) != null && shouldEnd(c, p)) endSession(c, p)
         // A session without a timer that has no reminder yet (adopted above, or started by an
@@ -434,6 +670,8 @@ object KeepAwake {
     }
 
     private fun clearActive(c: Context, p: SharedPreferences) {
+        // Every way a session ends comes through here, so the brightness always goes back.
+        restoreBrightness(c, p)
         p.edit(commit = true) {
             remove(K_ACTIVE)
             remove(K_ORIGINAL)
@@ -459,16 +697,25 @@ object KeepAwake {
             canWriteSettings = canWriteSettings(c),
             tileAdded = p.getBoolean(K_TILE, false),
             duration = p.getInt(K_DURATION, 0),
+            customDuration = p.getInt(K_CUSTOM, 0).takeIf { it > 0 },
             startedAt = p.getLong(K_START, 0L).takeIf { active && it > 0L },
             endsAt = p.getLong(K_END, 0L).takeIf { active && it > 0L },
             batteryGuard = p.getBoolean(K_GUARD, true),
+            batteryLevel = threshold(p),
             preciseTimer = canScheduleExact(c),
+            startOnBoot = p.getBoolean(K_ON_BOOT, false),
+            dim = p.getBoolean(K_DIM, DEFAULT_DIM),
+            dimLevel = p.getInt(K_DIM_LEVEL, DEFAULT_DIM_LEVEL),
+            dimmed = active && p.contains(K_BRIGHT_APPLIED),
         )
         val old = _state.value
         _state.value = new
         val changed = old.active != new.active || old.mode != new.mode || old.endsAt != new.endsAt
+        // The notification carries the dim levels, so a change there re-posts it too.
+        val dimChanged = old.dim != new.dim || old.dimLevel != new.dimLevel ||
+            old.canWriteSettings != new.canWriteSettings
         // Only on change (and once per process), so frequent refreshes never re-post anything.
-        if (changed || !notificationsSynced) {
+        if (changed || dimChanged || !notificationsSynced) {
             notificationsSynced = true
             Notifications.sync(c, new)
         }
@@ -509,16 +756,21 @@ object KeepAwake {
         return Battery(level * 100 / scale, i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0)
     }
 
-    private fun readTimeout(c: Context): Int? = try {
-        Settings.System.getInt(c.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT)
+    private fun readTimeout(c: Context): Int? = readSystem(c, Settings.System.SCREEN_OFF_TIMEOUT)
+
+    private fun writeTimeout(c: Context, value: Int): Boolean =
+        writeSystem(c, Settings.System.SCREEN_OFF_TIMEOUT, value)
+
+    private fun readSystem(c: Context, name: String): Int? = try {
+        Settings.System.getInt(c.contentResolver, name)
     } catch (_: Settings.SettingNotFoundException) {
         null
     } catch (_: NumberFormatException) {
         null
     }
 
-    private fun writeTimeout(c: Context, value: Int): Boolean = try {
-        Settings.System.putInt(c.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, value)
+    private fun writeSystem(c: Context, name: String, value: Int): Boolean = try {
+        Settings.System.putInt(c.contentResolver, name, value)
     } catch (_: SecurityException) {
         false
     } catch (_: IllegalArgumentException) {
