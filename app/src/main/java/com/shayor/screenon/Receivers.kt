@@ -1,4 +1,4 @@
-package com.screenon
+package com.shayor.screenon
 
 import android.app.AlarmManager
 import android.content.BroadcastReceiver
@@ -29,8 +29,8 @@ class AutoOffReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION_TURN_OFF = "com.screenon.TURN_OFF"
-        const val ACTION_DIM = "com.screenon.DIM"
+        const val ACTION_TURN_OFF = "com.shayor.screenon.TURN_OFF"
+        const val ACTION_DIM = "com.shayor.screenon.DIM"
         const val EXTRA_LEVEL = "level"
     }
 }

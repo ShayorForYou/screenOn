@@ -1,10 +1,11 @@
-package com.screenon
+package com.shayor.screenon
 
 import android.Manifest
 import android.app.StatusBarManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Resources
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Icon
@@ -29,16 +30,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
-import com.screenon.KeepAwake.Mode
-import com.screenon.KeepAwake.Result
-import com.screenon.ui.ScreenOnScreen
-import com.screenon.ui.theme.Ink
-import com.screenon.ui.theme.Mist
-import com.screenon.ui.theme.ScreenonTheme
-import com.screenon.ui.theme.ThemeMode
-import com.screenon.ui.theme.ThemePrefs
-import com.screenon.ui.theme.rememberThemeFade
-import com.screenon.ui.theme.themeFade
+import com.shayor.screenon.KeepAwake.Mode
+import com.shayor.screenon.KeepAwake.Result
+import com.shayor.screenon.ui.ScreenOnScreen
+import com.shayor.screenon.ui.theme.Ink
+import com.shayor.screenon.ui.theme.Mist
+import com.shayor.screenon.ui.theme.ScreenonTheme
+import com.shayor.screenon.ui.theme.ThemeMode
+import com.shayor.screenon.ui.theme.ThemePrefs
+import com.shayor.screenon.ui.theme.rememberThemeFade
+import com.shayor.screenon.ui.theme.themeFade
 
 class MainActivity : ComponentActivity() {
 
@@ -63,6 +64,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         KeepAwake.refresh(this)
         themeMode = ThemePrefs.load(this)
+        matchSplash(themeMode)
         if (savedInstanceState == null) handleIntent(intent)
         setContent {
             val state by KeepAwake.state.collectAsState()
@@ -101,6 +103,7 @@ class MainActivity : ComponentActivity() {
                         themeMode = themeMode,
                         onThemeModeChange = { mode ->
                             ThemePrefs.save(this@MainActivity, mode)
+                            matchSplash(mode)
                             // Crossfade only when the palette really changes (Auto may already match).
                             if (darkFor(mode) != dark) fade.run { themeMode = mode } else themeMode = mode
                         },
@@ -143,6 +146,18 @@ class MainActivity : ComponentActivity() {
         }
         enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
         window.setBackgroundDrawable(ColorDrawable((if (dark) Ink else Mist).toArgb()))
+    }
+
+    /** The next launch's splash in the app's chosen theme; the system remembers it (Android 12+). */
+    private fun matchSplash(mode: ThemeMode) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        splashScreen.setSplashScreenTheme(
+            when (mode) {
+                ThemeMode.LIGHT -> R.style.Theme_Screenon_Light
+                ThemeMode.DARK -> R.style.Theme_Screenon_Dark
+                ThemeMode.AUTO -> Resources.ID_NULL // the manifest's theme, which follows the system
+            }
+        )
     }
 
     private fun handleIntent(intent: Intent?) {
@@ -248,8 +263,8 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        const val ACTION_ENABLE_SERVICE = "com.screenon.ENABLE_SERVICE"
-        const val ACTION_GRANT_AND_ENABLE = "com.screenon.GRANT_AND_ENABLE"
+        const val ACTION_ENABLE_SERVICE = "com.shayor.screenon.ENABLE_SERVICE"
+        const val ACTION_GRANT_AND_ENABLE = "com.shayor.screenon.GRANT_AND_ENABLE"
         private const val K_ASKED_NOTIFICATIONS = "asked_notifications"
     }
 }

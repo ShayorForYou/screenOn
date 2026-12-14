@@ -1,4 +1,4 @@
-package com.screenon.ui.theme
+package com.shayor.screenon.ui.theme
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing

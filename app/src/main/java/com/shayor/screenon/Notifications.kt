@@ -1,4 +1,4 @@
-package com.screenon
+package com.shayor.screenon
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -6,13 +6,10 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.graphics.Typeface
 import android.os.Build
-import android.text.SpannableString
-import android.text.style.StyleSpan
-import android.view.View
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 
 /**
  * The status notification (both modes) and the "still on" reminder. Everything here is built on
@@ -45,6 +42,7 @@ internal object Notifications {
         val dim = KeepAwake.dimChoice(c)
         return NotificationCompat.Builder(c, CHANNEL_STATUS)
             .setSmallIcon(R.drawable.ic_screen_on)
+            .setColor(ContextCompat.getColor(c, R.color.notif_accent))
             .setContentTitle(c.getString(R.string.notif_title))
             .setContentText(text)
             .apply {
@@ -102,6 +100,7 @@ internal object Notifications {
         else (hours / 24).let { c.resources.getQuantityString(R.plurals.days, it, it) }
         val n = NotificationCompat.Builder(c, CHANNEL_REMINDER)
             .setSmallIcon(R.drawable.ic_screen_on)
+            .setColor(ContextCompat.getColor(c, R.color.notif_accent))
             .setContentTitle(c.getString(R.string.reminder_title))
             .setContentText(c.getString(R.string.reminder_text, length))
             .setContentIntent(openApp(c))
@@ -135,68 +134,43 @@ internal object Notifications {
         )
     }
 
-    /** One segment of the notification's dim bar: its tap area, and its label off and on the fill. */
-    private class Stop(val cell: Int, val label: Int, val filled: Int)
-
-    /** The bar's segments, in order: Off, then [KeepAwake.DIM_LEVELS]. */
-    private val STOPS = arrayOf(
-        Stop(R.id.step_0, R.id.step_0_label, R.id.step_0_on),
-        Stop(R.id.step_1, R.id.step_1_label, R.id.step_1_on),
-        Stop(R.id.step_2, R.id.step_2_label, R.id.step_2_on),
-        Stop(R.id.step_3, R.id.step_3_label, R.id.step_3_on),
-        Stop(R.id.step_4, R.id.step_4_label, R.id.step_4_on),
-        Stop(R.id.step_5, R.id.step_5_label, R.id.step_5_on),
-        Stop(R.id.step_6, R.id.step_6_label, R.id.step_6_on),
+    /** The dim ruler's tap areas, in order: Off, then [KeepAwake.DIM_LEVELS]. */
+    private val STEPS = intArrayOf(
+        R.id.step_0, R.id.step_1, R.id.step_2, R.id.step_3, R.id.step_4, R.id.step_5, R.id.step_6, R.id.step_7,
     )
 
+    /** Ticks in notif_ruler_rest.xml and notif_ruler_lit.xml. */
+    private const val RULER_TICKS = 36
+
     /**
-     * The expanded body: the session line, then the dim levels as one rounded bar filled with
-     * the accent from the start up to the chosen level, like the bar in the app, and the current
-     * value beside the heading. A notification can't be dragged, so each segment is tapped.
+     * The expanded body: the session in two lines, then dimming on a ruler of fine ticks like the
+     * one in the app, with its name and value above it. A notification can't be dragged, so the
+     * ruler is tapped: equal invisible steps lie over it, one around each long tick, Off first.
      *
-     * The fill is made of the segments' own backgrounds: a rounded piece where it starts, flat
-     * pieces between, and a rounded piece on the chosen level. Colours come from resources that
-     * follow the system's night mode, since the system draws the shade. Every segment's look is
-     * set on every build, so a notification refreshed in place never keeps an old one filled.
+     * Its colours come from resources that follow the system's night mode, since the system draws
+     * the shade.
      */
     private fun dimLevels(c: Context, text: String, chosen: Int): RemoteViews {
         val v = RemoteViews(c.packageName, R.layout.notif_dim)
         v.setTextViewText(R.id.notif_text, text)
-        val off = c.getString(R.string.value_off)
+        v.setTextViewText(
+            R.id.dim_value, if (chosen == 0) c.getString(R.string.value_off) else c.getString(R.string.dim_value, chosen)
+        )
+        // A tick stands for 2% and owns an equal share of the width; only whole ticks are lit.
+        v.setProgressBar(R.id.dim_ruler, RULER_TICKS, if (chosen == 0) 0 else (chosen + 1) / 2 + 1, false)
+        // The pill: off in one tap, or back to the last level when it's off already.
+        val other = if (chosen == 0) KeepAwake.dimLevel(c) else 0
+        v.setInt(R.id.dim_off, "setBackgroundResource", if (chosen == 0) R.drawable.notif_pill_on else R.drawable.notif_pill)
+        v.setContentDescription(
+            R.id.dim_off_area, if (other == 0) c.getString(R.string.notif_dim_off) else c.getString(R.string.notif_dim_to, other)
+        )
+        v.setOnClickPendingIntent(R.id.dim_off_area, setDim(c, other))
         val levels = listOf(0) + KeepAwake.DIM_LEVELS
-        val at = levels.indexOf(chosen).coerceAtLeast(0)
-        // The row is mirrored in right-to-left layouts, so the rounded ends swap sides.
-        val rtl = c.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
-        val startPiece = if (rtl) R.drawable.notif_fill_right else R.drawable.notif_fill_left
-        val endPiece = if (rtl) R.drawable.notif_fill_left else R.drawable.notif_fill_right
-        v.setTextViewText(R.id.dim_value, if (levels[at] == 0) off else c.getString(R.string.dim_value, levels[at]))
-        levels.forEachIndexed { i, level ->
-            val stop = STOPS.getOrNull(i) ?: return@forEachIndexed
-            val name = if (level == 0) off else "$level"
-            val covered = i <= at
-            v.setInt(
-                stop.cell,
-                "setBackgroundResource",
-                when {
-                    !covered -> 0
-                    at == 0 -> R.drawable.notif_dim_pill
-                    i == 0 -> startPiece
-                    i == at -> endPiece
-                    else -> R.drawable.notif_fill_mid
-                },
-            )
-            v.setTextViewText(stop.label, name)
-            // The chosen level is the bold one on the fill.
-            v.setTextViewText(
-                stop.filled,
-                if (i == at) SpannableString(name).apply { setSpan(StyleSpan(Typeface.BOLD), 0, length, 0) } else name,
-            )
-            v.setViewVisibility(stop.label, if (covered) View.INVISIBLE else View.VISIBLE)
-            v.setViewVisibility(stop.filled, if (covered) View.VISIBLE else View.GONE)
+        STEPS.zip(levels) { step, level ->
             v.setContentDescription(
-                stop.cell, if (level == 0) c.getString(R.string.notif_dim_off) else c.getString(R.string.notif_dim_to, level)
+                step, if (level == 0) c.getString(R.string.notif_dim_off) else c.getString(R.string.notif_dim_to, level)
             )
-            v.setOnClickPendingIntent(stop.cell, setDim(c, level))
+            v.setOnClickPendingIntent(step, setDim(c, level))
         }
         return v
     }

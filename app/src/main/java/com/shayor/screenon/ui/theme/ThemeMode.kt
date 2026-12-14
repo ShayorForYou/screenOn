@@ -1,4 +1,4 @@
-package com.screenon.ui.theme
+package com.shayor.screenon.ui.theme
 
 import android.content.Context
 import androidx.core.content.edit

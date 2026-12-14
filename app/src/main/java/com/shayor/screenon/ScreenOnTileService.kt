@@ -1,4 +1,4 @@
-package com.screenon
+package com.shayor.screenon
 
 import android.annotation.SuppressLint
 import android.app.PendingIntent

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="notif_accent">#FF62D0D8</color>
-    <color name="notif_on_accent">#FF06282B</color>
-    <color name="notif_track">#2E90A1A6</color>
+    <color name="notif_accent">#FF86D6DC</color>
+    <color name="notif_track">#5C90A1A6</color>
+    <color name="notif_pill">#2E90A1A6</color>
+    <color name="notif_pill_on">#4086D6DC</color>
 </resources>

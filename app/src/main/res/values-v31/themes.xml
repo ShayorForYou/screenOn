@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ shows a splash of its own: the page's colour and a quiet mark, so the app seems
+         to open straight into its first screen. The two named themes are for a theme picked in the
+         app, which may differ from the system's (MainActivity.matchSplash). -->
+    <style name="Theme.Screenon" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FFEEF3F5</item>
+        <item name="android:windowSplashScreenBackground">#FFEEF3F5</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_light</item>
+    </style>
+    <style name="Theme.Screenon.Light" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FFEEF3F5</item>
+        <item name="android:windowSplashScreenBackground">#FFEEF3F5</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_light</item>
+    </style>
+    <style name="Theme.Screenon.Dark" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF0B1012</item>
+        <item name="android:windowSplashScreenBackground">#FF0B1012</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_dark</item>
+    </style>
+</resources>

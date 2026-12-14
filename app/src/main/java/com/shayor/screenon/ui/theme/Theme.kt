@@ -1,4 +1,4 @@
-package com.screenon.ui.theme
+package com.shayor.screenon.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme

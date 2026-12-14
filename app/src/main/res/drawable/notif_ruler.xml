@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The notification's dim ruler: resting ticks, with lit ones shown over them up to the level. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background" android:drawable="@drawable/notif_ruler_rest" />
+    <item android:id="@android:id/progress">
+        <clip android:drawable="@drawable/notif_ruler_lit" />
+    </item>
+</layer-list>

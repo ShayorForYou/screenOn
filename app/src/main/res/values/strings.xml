@@ -9,9 +9,13 @@
     <string name="mode_service_desc">A small service holds the screen awake</string>
 
     <!-- Main screen -->
-    <string name="hero_off">Sleeps as usual</string>
-    <string name="hero_on">Staying on</string>
-    <string name="hint_off">Tap the power button to keep your screen on</string>
+    <string name="dial_on">On</string>
+    <string name="dial_off">Off</string>
+    <string name="dial_tap">Tap to turn on</string>
+    <string name="dial_no_timer">no timer</string>
+    <string name="dial_min_left">min left</string>
+    <string name="dial_hr_left">hr left</string>
+    <string name="hint_off">Your screen sleeps as usual</string>
     <string name="hint_on_timeout">Back to %1$s when you turn it off</string>
     <string name="hint_on_service">Until you turn it off</string>
     <string name="hint_on_timeout_timed">Until %1$s, then back to %2$s</string>
@@ -43,17 +47,16 @@
     <string name="left_hr_min">%1$d hr %2$d min left</string>
     <string name="until_time">Until %s</string>
 
-    <!-- Sections, and the settings rows: a name with the current value beside it -->
-    <string name="options_label">Options</string>
-    <string name="shortcut_label">Shortcut</string>
+    <!-- The settings rows: a name with the current value beside it -->
     <string name="method_label">Method</string>
     <string name="dim_label">Dim screen</string>
+    <string name="dim_off">Dimming off</string>
     <string name="dim_hint">Hold and slide to preview a level.</string>
     <string name="dim_value">%1$d%%</string>
     <string name="battery_label">Battery guard</string>
     <string name="battery_desc_on">Turns off when the battery drops to %1$d%%. Charging keeps it on.</string>
     <string name="battery_desc_off">Keeps the screen on at any battery level.</string>
-    <string name="battery_value">Stops at %1$d%%</string>
+    <string name="battery_off">Battery guard off</string>
     <string name="boot_label">Start at boot</string>
     <string name="boot_desc">Turns on when the phone starts.</string>
     <string name="value_off">Off</string>
@@ -62,15 +65,13 @@
     <string name="tile_row_desc">Toggle without opening the app.</string>
     <string name="action_add">Add</string>
     <string name="add_tile">Add to Quick Settings</string>
-    <string name="dial_on">On</string>
-    <string name="dial_off">Off</string>
     <string name="error_generic">Couldn\'t change the screen setting</string>
 
     <!-- Notification -->
     <string name="channel_name">Keep screen on</string>
     <string name="notif_title">Screen stays on</string>
-    <string name="notif_text">Tap to open, or turn off here</string>
-    <string name="notif_text_timed">Turns off at %s</string>
+    <string name="notif_text">Until you turn it off</string>
+    <string name="notif_text_timed">Until %s</string>
     <string name="turn_off">Turn off</string>
     <string name="notif_dim_label">Dim screen</string>
     <string name="notif_dim_to">Dim to %1$d%%</string>

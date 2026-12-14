@@ -4,17 +4,17 @@ plugins {
 }
 
 android {
-    namespace = "com.screenon"
+    namespace = "com.shayor.screenon"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.screenon"
+        applicationId = "com.shayor.screenon"
         minSdk = 24
         targetSdk = 37
-        versionCode = 4
-        versionName = "1.3.0"
+        versionCode = 5
+        versionName = "1.4.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

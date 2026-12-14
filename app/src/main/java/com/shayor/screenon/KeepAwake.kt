@@ -1,4 +1,4 @@
-package com.screenon
+package com.shayor.screenon
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -19,7 +19,6 @@ import androidx.core.net.toUri
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.util.Date
-import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -82,12 +81,15 @@ object KeepAwake {
      */
     val CUSTOM_STEPS: List<Int> = (5..60 step 5) + (75..180 step 15) + (240..720 step 60)
 
-    /** Battery levels the guard can stop at, and the one used until another is picked. */
-    val BATTERY_LEVELS = listOf(5, 10, 15, 20, 30)
-
-    /** Brightness levels the dim stepper offers, as percentages of the slider. */
-    val DIM_LEVELS = listOf(10, 20, 30, 40, 50, 70)
+    /** The highest level the battery guard can stop at; any from 1 up can be picked. */
+    const val MAX_BATTERY_LEVEL = 50
     const val DEFAULT_BATTERY_LEVEL = 20
+
+    /** The brightest level dimming goes to, as a percentage of the slider; any from 1 up can be picked. */
+    const val MAX_DIM_LEVEL = 70
+
+    /** The levels the app's dim ruler catches on, and the ones the notification offers to tap. */
+    val DIM_LEVELS = (10..MAX_DIM_LEVEL step 10).toList()
 
     /** Dimming is off by default; this is the level it starts at once turned on. */
     const val DEFAULT_DIM = false
@@ -275,16 +277,17 @@ object KeepAwake {
     }
 
     /**
-     * The dim level the notification shows as chosen: 0 for off, otherwise the nearest offered
-     * level. Null without settings access, as dimming can't work then.
+     * The dim level the notification shows as chosen: 0 for off. Null without settings access, as
+     * dimming can't work then.
      */
-    fun dimChoice(c: Context): Int? {
-        if (!canWriteSettings(c)) return null
-        val p = prefs(c)
-        if (!p.getBoolean(K_DIM, DEFAULT_DIM)) return 0
-        val level = p.getInt(K_DIM_LEVEL, DEFAULT_DIM_LEVEL)
-        return DIM_LEVELS.minBy { abs(it - level) }
+    fun dimChoice(c: Context): Int? = when {
+        !canWriteSettings(c) -> null
+        !prefs(c).getBoolean(K_DIM, DEFAULT_DIM) -> 0
+        else -> dimLevel(c)
     }
+
+    /** The saved dim level, whether or not dimming is on: what turning it back on returns to. */
+    fun dimLevel(c: Context): Int = prefs(c).getInt(K_DIM_LEVEL, DEFAULT_DIM_LEVEL).coerceIn(1, MAX_DIM_LEVEL)
 
     /**
      * Brightness setting (0..255) for a percentage of the brightness slider. The slider is
