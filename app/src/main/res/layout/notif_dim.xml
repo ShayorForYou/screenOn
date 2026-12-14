@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Expanded status notification: the session, then dimming on a ruler of fine ticks like the one
-     in the app. The ruler is a progress bar with tap areas over it. -->
+<!-- Expanded status notification: the session, then dimming: a switch, and one bar of glass
+     with the levels of KeepAwake.DIM_LEVELS to tap. Only the lit pill is put in from code, so a tap
+     changes as little as it can. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
+    android:clipChildren="false"
+    android:orientation="vertical"
+    tools:ignore="HardcodedText">
 
     <TextView
         android:layout_width="match_parent"
@@ -25,13 +29,14 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="6dp"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <TextView
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
             android:maxLines="1"
             android:text="@string/notif_dim_label"
             android:textAppearance="@style/TextAppearance.Compat.Notification"
@@ -39,112 +44,200 @@
 
         <TextView
             android:id="@+id/dim_value"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:maxLines="1"
             android:textAppearance="@style/TextAppearance.Compat.Notification"
             android:textColor="@color/notif_accent"
             android:textSize="13sp" />
+
+        <FrameLayout
+            android:id="@+id/dim_switch_area"
+            android:layout_width="60dp"
+            android:layout_height="40dp"
+            android:foreground="@drawable/notif_switch_touch">
+
+            <ImageView
+                android:id="@+id/dim_switch"
+                android:layout_width="44dp"
+                android:layout_height="26dp"
+                android:layout_gravity="end|center_vertical"
+                android:importantForAccessibility="no"
+                android:src="@drawable/notif_switch_on" />
+        </FrameLayout>
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="48dp"
+        android:background="@drawable/notif_bar"
         android:baselineAligned="false"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:paddingStart="1dp"
+        android:paddingTop="0dp"
+        android:paddingEnd="1dp"
+        android:paddingBottom="0dp">
 
         <FrameLayout
-            android:id="@+id/dim_off_area"
-            android:layout_width="wrap_content"
+            android:id="@+id/step_1"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:paddingEnd="12dp">
+            android:layout_weight="1"
+            android:foreground="@drawable/notif_level_touch">
 
             <TextView
-                android:id="@+id/dim_off"
-                android:layout_width="wrap_content"
-                android:layout_height="28dp"
-                android:layout_gravity="center_vertical"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:gravity="center"
                 android:importantForAccessibility="no"
                 android:maxLines="1"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                android:text="@string/value_off"
+                android:text="10"
                 android:textAppearance="@style/TextAppearance.Compat.Notification"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
+
+            <FrameLayout
+                android:id="@+id/lit_1"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
         </FrameLayout>
 
         <FrameLayout
+            android:id="@+id/step_2"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="1">
+            android:layout_weight="1"
+            android:foreground="@drawable/notif_level_touch">
 
-            <ProgressBar
-                android:id="@+id/dim_ruler"
-                style="@android:style/Widget.ProgressBar.Horizontal"
-                android:layout_width="match_parent"
-                android:layout_height="20dp"
-                android:layout_gravity="center_vertical"
-                android:importantForAccessibility="no"
-                android:maxHeight="20dp"
-                android:minHeight="20dp"
-                android:mirrorForRtl="true"
-                android:progressDrawable="@drawable/notif_ruler" />
-
-            <LinearLayout
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:text="20"
+                android:textAppearance="@style/TextAppearance.Compat.Notification"
+                android:textSize="13sp" />
 
-                <FrameLayout
-                    android:id="@+id/step_0"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1" />
+            <FrameLayout
+                android:id="@+id/lit_2"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
 
-                <FrameLayout
-                    android:id="@+id/step_1"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1" />
+        <FrameLayout
+            android:id="@+id/step_3"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:foreground="@drawable/notif_level_touch">
 
-                <FrameLayout
-                    android:id="@+id/step_2"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:text="30"
+                android:textAppearance="@style/TextAppearance.Compat.Notification"
+                android:textSize="13sp" />
 
-                <FrameLayout
-                    android:id="@+id/step_3"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1" />
+            <FrameLayout
+                android:id="@+id/lit_3"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
 
-                <FrameLayout
-                    android:id="@+id/step_4"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1" />
+        <FrameLayout
+            android:id="@+id/step_4"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:foreground="@drawable/notif_level_touch">
 
-                <FrameLayout
-                    android:id="@+id/step_5"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:text="40"
+                android:textAppearance="@style/TextAppearance.Compat.Notification"
+                android:textSize="13sp" />
 
-                <FrameLayout
-                    android:id="@+id/step_6"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1" />
+            <FrameLayout
+                android:id="@+id/lit_4"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
 
-                <FrameLayout
-                    android:id="@+id/step_7"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1" />
-            </LinearLayout>
+        <FrameLayout
+            android:id="@+id/step_5"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:foreground="@drawable/notif_level_touch">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:text="50"
+                android:textAppearance="@style/TextAppearance.Compat.Notification"
+                android:textSize="13sp" />
+
+            <FrameLayout
+                android:id="@+id/lit_5"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/step_6"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:foreground="@drawable/notif_level_touch">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:text="60"
+                android:textAppearance="@style/TextAppearance.Compat.Notification"
+                android:textSize="13sp" />
+
+            <FrameLayout
+                android:id="@+id/lit_6"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/step_7"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:foreground="@drawable/notif_level_touch">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:text="70"
+                android:textAppearance="@style/TextAppearance.Compat.Notification"
+                android:textSize="13sp" />
+
+            <FrameLayout
+                android:id="@+id/lit_7"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
         </FrameLayout>
     </LinearLayout>
 </LinearLayout>

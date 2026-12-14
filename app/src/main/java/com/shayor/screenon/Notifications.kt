@@ -134,18 +134,20 @@ internal object Notifications {
         )
     }
 
-    /** The dim ruler's tap areas, in order: Off, then [KeepAwake.DIM_LEVELS]. */
+    /** The places for the dim levels, in the order of [KeepAwake.DIM_LEVELS]. */
     private val STEPS = intArrayOf(
-        R.id.step_0, R.id.step_1, R.id.step_2, R.id.step_3, R.id.step_4, R.id.step_5, R.id.step_6, R.id.step_7,
+        R.id.step_1, R.id.step_2, R.id.step_3, R.id.step_4, R.id.step_5, R.id.step_6, R.id.step_7,
     )
 
-    /** Ticks in notif_ruler_rest.xml and notif_ruler_lit.xml. */
-    private const val RULER_TICKS = 36
+    /** Where the lit pill goes in each of [STEPS]. */
+    private val LIT = intArrayOf(
+        R.id.lit_1, R.id.lit_2, R.id.lit_3, R.id.lit_4, R.id.lit_5, R.id.lit_6, R.id.lit_7,
+    )
 
     /**
-     * The expanded body: the session in two lines, then dimming on a ruler of fine ticks like the
-     * one in the app, with its name and value above it. A notification can't be dragged, so the
-     * ruler is tapped: equal invisible steps lie over it, one around each long tick, Off first.
+     * The expanded body: the session in two lines, then dimming: its name and switch, over one bar
+     * of levels to tap. There is no slider, as the shade takes any sideways drag as a swipe to
+     * dismiss. Only the chosen level's pill is put in anew, which plays its arrival once.
      *
      * Its colours come from resources that follow the system's night mode, since the system draws
      * the shade.
@@ -153,24 +155,25 @@ internal object Notifications {
     private fun dimLevels(c: Context, text: String, chosen: Int): RemoteViews {
         val v = RemoteViews(c.packageName, R.layout.notif_dim)
         v.setTextViewText(R.id.notif_text, text)
-        v.setTextViewText(
-            R.id.dim_value, if (chosen == 0) c.getString(R.string.value_off) else c.getString(R.string.dim_value, chosen)
-        )
-        // A tick stands for 2% and owns an equal share of the width; only whole ticks are lit.
-        v.setProgressBar(R.id.dim_ruler, RULER_TICKS, if (chosen == 0) 0 else (chosen + 1) / 2 + 1, false)
-        // The pill: off in one tap, or back to the last level when it's off already.
+        // The lit pill tells the level, unless an older version left one that isn't on the bar.
+        val offBar = chosen != 0 && chosen !in KeepAwake.DIM_LEVELS
+        v.setTextViewText(R.id.dim_value, if (offBar) c.getString(R.string.dim_value, chosen) else "")
+        // The switch: off in one tap, or back to the last level when it's off already.
         val other = if (chosen == 0) KeepAwake.dimLevel(c) else 0
-        v.setInt(R.id.dim_off, "setBackgroundResource", if (chosen == 0) R.drawable.notif_pill_on else R.drawable.notif_pill)
+        v.setImageViewResource(R.id.dim_switch, if (chosen == 0) R.drawable.notif_switch_off else R.drawable.notif_switch_on)
         v.setContentDescription(
-            R.id.dim_off_area, if (other == 0) c.getString(R.string.notif_dim_off) else c.getString(R.string.notif_dim_to, other)
+            R.id.dim_switch_area, if (other == 0) c.getString(R.string.notif_dim_off) else c.getString(R.string.notif_dim_to, other)
         )
-        v.setOnClickPendingIntent(R.id.dim_off_area, setDim(c, other))
-        val levels = listOf(0) + KeepAwake.DIM_LEVELS
-        STEPS.zip(levels) { step, level ->
-            v.setContentDescription(
-                step, if (level == 0) c.getString(R.string.notif_dim_off) else c.getString(R.string.notif_dim_to, level)
-            )
-            v.setOnClickPendingIntent(step, setDim(c, level))
+        v.setOnClickPendingIntent(R.id.dim_switch_area, setDim(c, other))
+        KeepAwake.DIM_LEVELS.forEachIndexed { i, level ->
+            v.removeAllViews(LIT[i])
+            if (level == chosen) {
+                val pill = RemoteViews(c.packageName, R.layout.notif_level_on)
+                pill.setTextViewText(R.id.level_on, c.getString(R.string.dim_value, level))
+                v.addView(LIT[i], pill)
+            }
+            v.setContentDescription(STEPS[i], c.getString(R.string.notif_dim_to, level))
+            v.setOnClickPendingIntent(STEPS[i], setDim(c, level))
         }
         return v
     }
@@ -190,6 +193,7 @@ internal object Notifications {
         100 + level,
         Intent(c, AutoOffReceiver::class.java)
             .setAction(AutoOffReceiver.ACTION_DIM)
+            .addFlags(Intent.FLAG_RECEIVER_FOREGROUND) // Someone is waiting on the tap.
             .putExtra(AutoOffReceiver.EXTRA_LEVEL, level),
         FLAGS,
     )

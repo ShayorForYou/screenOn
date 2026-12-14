@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A touch on the notification's dim switch, exactly the switch's own shape and place: any wider
+     and the switch seems to stretch. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/notif_touch">
+    <item
+        android:id="@android:id/mask"
+        android:width="44dp"
+        android:height="26dp"
+        android:gravity="end|center_vertical">
+        <shape android:shape="rectangle">
+            <corners android:radius="13dp" />
+            <solid android:color="#FFFFFFFF" />
+        </shape>
+    </item>
+</ripple>

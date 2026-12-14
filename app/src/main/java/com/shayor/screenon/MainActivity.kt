@@ -101,11 +101,11 @@ class MainActivity : ComponentActivity() {
                         onExpire = { KeepAwake.refresh(this@MainActivity) },
                         onAddTile = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ::addTile else null,
                         themeMode = themeMode,
-                        onThemeModeChange = { mode ->
+                        onThemeModeChange = { mode, from ->
                             ThemePrefs.save(this@MainActivity, mode)
                             matchSplash(mode)
-                            // Crossfade only when the palette really changes (Auto may already match).
-                            if (darkFor(mode) != dark) fade.run { themeMode = mode } else themeMode = mode
+                            // Animates only when the palette really changes (Auto may already match).
+                            if (darkFor(mode) != dark) fade.run(from) { themeMode = mode } else themeMode = mode
                         },
                     )
                 }

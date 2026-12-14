@@ -27,6 +27,8 @@ val MistTint = Color(0xFFD8ECEE)
 
 // The soft colours behind the glass: they sit still behind the page and show through the cards.
 val GlowAqua = Color(0xFF3CC6CF)
+/** The light of whatever is on, on the dark theme: deeper than [Teal], which is for text and lines. */
+val GlowTeal = Color(0xFF4FC6D0)
 val GlowSky = Color(0xFF6C8CFF)
 
 /** What the darker wells and hairlines on light glass are tinted with. */

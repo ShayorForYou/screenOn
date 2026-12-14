@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The notification's dim ruler. A notification is drawn by the system on its own light or
+    <!-- The notification's dim levels. A notification is drawn by the system on its own light or
          dark shade, so these follow the system's night mode, not the app's theme. -->
     <color name="notif_accent">#FF0B6B73</color>
     <color name="notif_track">#405C6C70</color>
-    <color name="notif_pill">#1F5C6C70</color>
-    <color name="notif_pill_on">#330B6B73</color>
+    <color name="notif_rim">#80FFFFFF</color>
+    <color name="notif_touch">#330B6B73</color>
+    <color name="notif_switch">#FF3CB4BD</color>
+    <color name="notif_switch_knob_on">#FFFFFFFF</color>
+    <color name="notif_switch_knob">#FFFFFFFF</color>
+    <color name="notif_bar">#265C6C70</color>
+    <color name="notif_on_lit">#FF06363B</color>
 </resources>

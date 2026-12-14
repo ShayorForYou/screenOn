@@ -5,21 +5,27 @@
     <!-- Method names (selector + tile subtitle) -->
     <string name="mode_timeout">Timeout</string>
     <string name="mode_service">Wake lock</string>
-    <string name="mode_timeout_desc">Raises the system screen timeout, then puts yours back</string>
+    <string name="mode_timeout_desc">Raises your timeout, then puts it back</string>
     <string name="mode_service_desc">A small service holds the screen awake</string>
 
-    <!-- Main screen -->
+
+    <string name="method_switch">switch to %1$s</string>
+
+    <!-- The headline: what the screen will do, and what comes after -->
+    <string name="head_off">Sleeps as usual</string>
+    <string name="head_on">On until you stop it</string>
+    <string name="head_until">On until %1$s</string>
+    <string name="lead_off">Tap the drop to keep your screen on.</string>
+    <string name="lead_back">Then back to sleeping after %1$s.</string>
+    <string name="lead_sleeps">Then it sleeps as usual.</string>
+
+    <!-- In the drop -->
     <string name="dial_on">On</string>
     <string name="dial_off">Off</string>
     <string name="dial_tap">Tap to turn on</string>
     <string name="dial_no_timer">no timer</string>
     <string name="dial_min_left">min left</string>
     <string name="dial_hr_left">hr left</string>
-    <string name="hint_off">Your screen sleeps as usual</string>
-    <string name="hint_on_timeout">Back to %1$s when you turn it off</string>
-    <string name="hint_on_service">Until you turn it off</string>
-    <string name="hint_on_timeout_timed">Until %1$s, then back to %2$s</string>
-    <string name="hint_on_service_timed">Until %1$s</string>
 
     <!-- Theme toggle -->
     <string name="theme_switch">Change theme</string>
@@ -36,34 +42,32 @@
     <!-- Auto-off timer -->
     <string name="duration_label">Keep on for</string>
     <string name="duration_forever">Until turned off</string>
+    <string name="unit_min">min</string>
+    <string name="unit_hr">hr</string>
     <string name="duration_min_short">%d min</string>
     <string name="duration_hr_short">%d hr</string>
     <string name="duration_hr_min_short">%1$dh %2$dm</string>
     <string name="duration_custom">Custom length</string>
-    <string name="duration_custom_short">Custom</string>
     <string name="duration_custom_set">Custom length, %s</string>
     <string name="left_min">%d min left</string>
     <string name="left_hr">%d hr left</string>
     <string name="left_hr_min">%1$d hr %2$d min left</string>
     <string name="until_time">Until %s</string>
 
-    <!-- The settings rows: a name with the current value beside it -->
+    <!-- The settings tiles -->
     <string name="method_label">Method</string>
     <string name="dim_label">Dim screen</string>
-    <string name="dim_off">Dimming off</string>
-    <string name="dim_hint">Hold and slide to preview a level.</string>
+    <string name="dim_hint">Hold and slide to preview</string>
     <string name="dim_value">%1$d%%</string>
     <string name="battery_label">Battery guard</string>
-    <string name="battery_desc_on">Turns off when the battery drops to %1$d%%. Charging keeps it on.</string>
-    <string name="battery_desc_off">Keeps the screen on at any battery level.</string>
-    <string name="battery_off">Battery guard off</string>
-    <string name="boot_label">Start at boot</string>
-    <string name="boot_desc">Turns on when the phone starts.</string>
+    <string name="battery_desc_on">Stops here unless charging</string>
+    <string name="battery_desc_off">Stays on at any battery level</string>
+    <string name="boot_label">Start at power on</string>
+    <string name="boot_desc_on">Turns on when the phone starts or restarts</string>
+    <string name="boot_desc_off">Waits until you turn it on</string>
+    <string name="value_on">On</string>
     <string name="value_off">Off</string>
 
-    <string name="tile_row_label">Quick Settings tile</string>
-    <string name="tile_row_desc">Toggle without opening the app.</string>
-    <string name="action_add">Add</string>
     <string name="add_tile">Add to Quick Settings</string>
     <string name="error_generic">Couldn\'t change the screen setting</string>
 

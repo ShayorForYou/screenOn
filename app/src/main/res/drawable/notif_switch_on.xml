@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The notification's dim switch, on. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp"
+    android:height="26dp"
+    android:autoMirrored="true"
+    android:viewportWidth="44"
+    android:viewportHeight="26">
+    <path
+        android:fillColor="@color/notif_switch"
+        android:pathData="M13,0.5H31A12.5,12.5 0,0 1,31 25.5H13A12.5,12.5 0,0 1,13 0.5Z"
+        android:strokeWidth="1"
+        android:strokeColor="@color/notif_rim" />
+    <path
+        android:fillColor="#24000000"
+        android:pathData="M29,5H31A9,9 0,0 1,31 23H29A9,9 0,0 1,29 5Z" />
+    <path
+        android:fillColor="@color/notif_switch_knob_on"
+        android:pathData="M29,4H31A9,9 0,0 1,31 22H29A9,9 0,0 1,29 4Z" />
+</vector>

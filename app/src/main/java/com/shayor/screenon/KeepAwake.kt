@@ -276,6 +276,18 @@ object KeepAwake {
         publish(c)
     }
 
+    /** Turns dimming on at [percent], in one step so the notification is updated only once. */
+    fun dimTo(c: Context, percent: Int) {
+        reconcile(c)
+        val p = prefs(c)
+        p.edit(commit = true) {
+            putInt(K_DIM_LEVEL, percent.coerceIn(1, 100))
+            putBoolean(K_DIM, true)
+        }
+        if (p.getString(K_ACTIVE, null) != null) applyDim(c, p)
+        publish(c)
+    }
+
     /**
      * The dim level the notification shows as chosen: 0 for off. Null without settings access, as
      * dimming can't work then.

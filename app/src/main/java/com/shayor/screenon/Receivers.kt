@@ -17,11 +17,7 @@ class AutoOffReceiver : BroadcastReceiver() {
                 val level = intent.getIntExtra(EXTRA_LEVEL, -1)
                 when {
                     level == 0 -> KeepAwake.setDim(context, false)
-                    level > 0 -> {
-                        // Level first, so turning dimming on lands straight on it.
-                        KeepAwake.setDimLevel(context, level)
-                        if (!KeepAwake.refresh(context).dim) KeepAwake.setDim(context, true)
-                    }
+                    level > 0 -> KeepAwake.dimTo(context, level)
                 }
             }
             else -> KeepAwake.onAlarm(context)

@@ -2,6 +2,11 @@
 <resources>
     <color name="notif_accent">#FF86D6DC</color>
     <color name="notif_track">#5C90A1A6</color>
-    <color name="notif_pill">#2E90A1A6</color>
-    <color name="notif_pill_on">#4086D6DC</color>
+    <color name="notif_rim">#33FFFFFF</color>
+    <color name="notif_touch">#4086D6DC</color>
+    <color name="notif_switch">#FF4DB3BC</color>
+    <color name="notif_switch_knob_on">#FFEAF7F8</color>
+    <color name="notif_switch_knob">#FFA3B2B6</color>
+    <color name="notif_bar">#2E90A1A6</color>
+    <color name="notif_on_lit">#FF06282C</color>
 </resources>
