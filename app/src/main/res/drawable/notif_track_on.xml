@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The recess of the notification's dim switch, filled with light. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="26dp"
+    android:viewportWidth="48"
+    android:viewportHeight="26">
+    <path
+        android:pathData="M13,0.5H35A12.5,12.5 0,0 1,35 25.5H13A12.5,12.5 0,0 1,13 0.5Z"
+        android:strokeWidth="0.75">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endColor="@color/notif_lit_bottom"
+                android:endX="0"
+                android:endY="26"
+                android:startColor="@color/notif_lit_top"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear" />
+        </aapt:attr>
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endColor="@color/notif_rim_low"
+                android:endX="0"
+                android:endY="26"
+                android:startColor="@color/notif_rim"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+</vector>

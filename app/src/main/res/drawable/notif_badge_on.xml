@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The dim symbol's round of glass, lit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <path
+        android:pathData="M16,0.5A15.5,15.5 0,1 1,16 31.5A15.5,15.5 0,1 1,16 0.5Z"
+        android:strokeWidth="0.75">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endColor="@color/notif_drop_bottom"
+                android:endX="0"
+                android:endY="32"
+                android:startColor="@color/notif_drop_top"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear" />
+        </aapt:attr>
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endColor="@color/notif_rim_low"
+                android:endX="0"
+                android:endY="32"
+                android:startColor="@color/notif_rim"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M16,9.5A6.5,6.5 0,1 1,16 22.5A6.5,6.5 0,1 1,16 9.5Z"
+        android:strokeWidth="1.4"
+        android:strokeColor="@color/notif_on_lit" />
+    <path
+        android:fillColor="@color/notif_on_lit"
+        android:pathData="M16,9.5A6.5,6.5 0,0 1,16 22.5Z" />
+</vector>

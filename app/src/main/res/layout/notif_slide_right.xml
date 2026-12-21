@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carries what's put in it one place over, from the right. A notification can't start an animation, but
+     a layout animation plays by itself, once, when its view is added. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/carried"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:layoutAnimation="@anim/notif_slide_right_layout" />

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A chip of glass for each of the notification's dim levels, slimmer than its touch area. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="2dp"
+    android:insetTop="8dp"
+    android:insetRight="2dp"
+    android:insetBottom="8dp">
+    <shape android:shape="rectangle">
+        <corners android:radius="16dp" />
+        <gradient
+            android:angle="270"
+            android:endColor="@color/notif_bar"
+            android:startColor="@color/notif_button_top" />
+        <stroke
+            android:width="0.75dp"
+            android:color="@color/notif_rim" />
+    </shape>
+</inset>

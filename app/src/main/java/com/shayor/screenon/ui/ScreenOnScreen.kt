@@ -265,7 +265,7 @@ fun ScreenOnScreen(
                 Spacer(Modifier.height(18.dp))
                 // Both as tall as the taller one.
                 Row(Modifier.arrive(5, time).height(IntrinsicSize.Min)) {
-                    MethodTile(state.mode, onModeChange, Modifier.weight(1f).fillMaxHeight())
+                    MethodTile(state.mode, state.active, onModeChange, Modifier.weight(1f).fillMaxHeight())
                     Spacer(Modifier.width(TileGap))
                     BootTile(state.startOnBoot, onStartOnBootChange, Modifier.weight(1f).fillMaxHeight())
                 }
@@ -1083,9 +1083,12 @@ private fun ButtonTile(
     }
 }
 
-/** How the screen is kept on. There are two ways, so a tap changes to the other one. */
+/**
+ * How the screen is kept on: lit while it is ([active]). There are two ways, so a tap changes to the
+ * other one.
+ */
 @Composable
-private fun MethodTile(mode: Mode, onChange: (Mode) -> Unit, modifier: Modifier = Modifier) {
+private fun MethodTile(mode: Mode, active: Boolean, onChange: (Mode) -> Unit, modifier: Modifier = Modifier) {
     val haptics = LocalHapticFeedback.current
     val water = LocalWater.current
     val place = remember { Place() }
@@ -1100,8 +1103,8 @@ private fun MethodTile(mode: Mode, onChange: (Mode) -> Unit, modifier: Modifier 
         value = stringResource(if (mode == Mode.TIMEOUT) R.string.mode_timeout else R.string.mode_service),
         text = stringResource(if (mode == Mode.TIMEOUT) R.string.mode_timeout_desc else R.string.mode_service_desc),
         texts = listOf(stringResource(R.string.mode_timeout_desc), stringResource(R.string.mode_service_desc)),
-        lit = true,
-        strength = 0.07f,
+        lit = active,
+        strength = 0.28f,
         touches = touches,
         turn = { turn.value },
         interaction = Modifier.clickable(

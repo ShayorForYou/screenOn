@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One place's worth of a glide in from the right; further is several of these, one in another. -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="420"
+    android:fromXDelta="100%"
+    android:interpolator="@interpolator/notif_glide"
+    android:toXDelta="0" />

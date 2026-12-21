@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The notification's button of glass, slimmer than its touch area. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:bottom="4dp"
+        android:left="0dp"
+        android:right="0dp"
+        android:top="4dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <gradient
+                android:angle="270"
+                android:endColor="@color/notif_bar"
+                android:startColor="@color/notif_button_top" />
+            <stroke
+                android:width="0.75dp"
+                android:color="@color/notif_rim" />
+        </shape>
+    </item>
+</layer-list>

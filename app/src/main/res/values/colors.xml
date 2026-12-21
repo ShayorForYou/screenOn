@@ -1,14 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The notification's dim levels. A notification is drawn by the system on its own light or
-         dark shade, so these follow the system's night mode, not the app's theme. -->
+    <!-- The notification's glass. A notification is drawn by the system on its own light or dark
+         shade, so these follow the system's night mode, not the app's theme. -->
     <color name="notif_accent">#FF0B6B73</color>
+    <color name="notif_muted">#FF5C6C70</color>
     <color name="notif_track">#405C6C70</color>
-    <color name="notif_rim">#80FFFFFF</color>
+    <color name="notif_rim">#B3FFFFFF</color>
+    <color name="notif_rim_low">#40FFFFFF</color>
     <color name="notif_touch">#330B6B73</color>
-    <color name="notif_switch">#FF3CB4BD</color>
-    <color name="notif_switch_knob_on">#FFFFFFFF</color>
-    <color name="notif_switch_knob">#FFFFFFFF</color>
     <color name="notif_bar">#265C6C70</color>
-    <color name="notif_on_lit">#FF06363B</color>
+    <color name="notif_button_top">#145C6C70</color>
+    <color name="notif_on_lit">#FF0B6B73</color>
+    <color name="notif_glow">#1F3CC6CF</color>
+    <color name="notif_drop_top">#FFFFFFFF</color>
+    <color name="notif_drop_bottom">#FFE6F5F6</color>
+    <color name="notif_drop_rim">#663CB4BD</color>
+    <color name="notif_lit_top">#FF35A9B2</color>
+    <color name="notif_lit_bottom">#FF55C6CE</color>
+    <color name="notif_shadow">#24000000</color>
+    <color name="notif_knob_on_top">#FFFFFFFF</color>
+    <color name="notif_knob_on_bottom">#FFEFF9FA</color>
+    <color name="notif_knob_off_top">#FFFFFFFF</color>
+    <color name="notif_knob_off_bottom">#FFEFF3F4</color>
 </resources>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Plays notif_level once, when the view is put in place. -->
+<!-- Plays notif_gather once, when the view is put in place. -->
 <layoutAnimation xmlns:android="http://schemas.android.com/apk/res/android"
-    android:animation="@anim/notif_level"
+    android:animation="@anim/notif_gather"
     android:delay="0" />

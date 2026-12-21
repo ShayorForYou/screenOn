@@ -1,12 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="notif_accent">#FF86D6DC</color>
-    <color name="notif_track">#5C90A1A6</color>
-    <color name="notif_rim">#33FFFFFF</color>
+    <color name="notif_muted">#FFB4C2C6</color>
+    <color name="notif_track">#4090A1A6</color>
+    <color name="notif_rim">#59FFFFFF</color>
+    <color name="notif_rim_low">#14FFFFFF</color>
     <color name="notif_touch">#4086D6DC</color>
-    <color name="notif_switch">#FF4DB3BC</color>
-    <color name="notif_switch_knob_on">#FFEAF7F8</color>
-    <color name="notif_switch_knob">#FFA3B2B6</color>
-    <color name="notif_bar">#2E90A1A6</color>
-    <color name="notif_on_lit">#FF06282C</color>
+    <color name="notif_bar">#2690A1A6</color>
+    <color name="notif_button_top">#3D90A1A6</color>
+    <color name="notif_on_lit">#FFEAF7F8</color>
+    <color name="notif_glow">#1A4FC6D0</color>
+    <color name="notif_drop_top">#A64FB9C2</color>
+    <color name="notif_drop_bottom">#803A8C94</color>
+    <color name="notif_drop_rim">#8CA4E6EA</color>
+    <color name="notif_lit_top">#FF3A929A</color>
+    <color name="notif_lit_bottom">#FF52BAC3</color>
+    <color name="notif_shadow">#3D000000</color>
+    <color name="notif_knob_on_top">#FFF4FCFC</color>
+    <color name="notif_knob_on_bottom">#FFCFE9EB</color>
+    <color name="notif_knob_off_top">#FFB4C2C6</color>
+    <color name="notif_knob_off_bottom">#FF8E9EA3</color>
 </resources>

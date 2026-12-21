@@ -15,6 +15,7 @@ class AutoOffReceiver : BroadcastReceiver() {
             ACTION_TURN_OFF -> KeepAwake.disable(context)
             ACTION_DIM -> {
                 val level = intent.getIntExtra(EXTRA_LEVEL, -1)
+                intent.getIntExtra(EXTRA_SHOWN, -1).let { if (it >= 0) Notifications.tappedAt(it) }
                 when {
                     level == 0 -> KeepAwake.setDim(context, false)
                     level > 0 -> KeepAwake.dimTo(context, level)
@@ -28,6 +29,7 @@ class AutoOffReceiver : BroadcastReceiver() {
         const val ACTION_TURN_OFF = "com.shayor.screenon.TURN_OFF"
         const val ACTION_DIM = "com.shayor.screenon.DIM"
         const val EXTRA_LEVEL = "level"
+        const val EXTRA_SHOWN = "shown"
     }
 }
 

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A light going out: in pixels, as that's what the animation that brings it back counts in. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:layoutAnimation="@anim/notif_light_out_layout">
+
+    <ImageView
+        android:id="@+id/piece"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:translationX="10000px"
+        tools:ignore="PxUsage" />
+</FrameLayout>

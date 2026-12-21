@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Liquid on the move: it draws out long and thin, then gathers again. The second half undoes the
+     first, as the two are multiplied. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android" android:shareInterpolator="false">
+    <scale
+        android:duration="130"
+        android:fillAfter="true"
+        android:fromXScale="1"
+        android:fromYScale="1"
+        android:interpolator="@android:interpolator/decelerate_quad"
+        android:pivotX="50%"
+        android:pivotY="50%"
+        android:toXScale="1.35"
+        android:toYScale="0.8" />
+    <scale
+        android:duration="290"
+        android:fromXScale="1"
+        android:fromYScale="1"
+        android:interpolator="@android:interpolator/decelerate_quad"
+        android:pivotX="50%"
+        android:pivotY="50%"
+        android:startOffset="130"
+        android:toXScale="0.7407"
+        android:toYScale="1.25" />
+</set>
